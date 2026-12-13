@@ -49,6 +49,12 @@ Most modern AI dictation apps (like Wispr Flow and similar subscription keyboard
 | **Privacy & Backups** | `allowBackup="false"`, auto-hides on password & banking fields | Account + telemetry required |
 | **Auditable & Hackable** | **100% open source** (`README.md`, `AGENTS.md`, `llms.txt`) | Closed source |
 
+<div align="center">
+
+<img src="docs/charts/cost.svg" alt="FxckFlow zero dollars over three years versus 432 to 540 dollars for paid dictation apps" width="100%" />
+
+</div>
+
 ---
 
 ## ✨ Voice Modes
@@ -60,6 +66,12 @@ Most modern AI dictation apps (like Wispr Flow and similar subscription keyboard
 | **Interpret** | `live_interpreter` | Gemini Live Audio (`BidiGenerateContent`) | Real-time spoken translation played back via Android `AudioTrack` |
 | **Ask** | `ask` | Gemini Live / REST | Hands-free voice Q&A with an instant answer card or inline text insertion |
 | **Local Offline** | `local_dictation` | On-device `whisper.cpp` | 100% private offline English dictation — **no API key, no internet required** |
+
+<div align="center">
+
+<img src="docs/charts/voice-modes.svg" alt="Five voice modes: Dictate, Translate, Interpret, Ask, Local Offline" width="100%" />
+
+</div>
 
 ### Highlights Built Into the Rust + Android Engine
 - **Floating Liquid Glass Bubble** — Drag-and-snap overlay (`FxckFlowService`) that stays out of your way and automatically hides on password fields and banking apps.
@@ -103,6 +115,12 @@ flowchart TB
 ```
 
 ### Voice-to-Text Pipeline
+
+<div align="center">
+
+<img src="docs/charts/waveform.svg" alt="Voice waveform becomes clean text injected at your cursor in any Android app" width="100%" />
+
+</div>
 
 ```mermaid
 sequenceDiagram
