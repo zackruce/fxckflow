@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-label="FxckFlow zero dollars over three years versus 432 to 540 dollars for paid dictation apps"><rect width="1200" height="470" rx="16" fill="#0d1117"/><g font-family="Segoe UI, Helvetica, Arial, sans-serif"><text x="48" y="52" font-size="28" font-weight="700" fill="#fff">What dictation costs over 3 years</text>
+<line x1="120" y1="400" x2="1080" y2="400" stroke="#30363d" stroke-width="2"/><line x1="120" y1="90" x2="120" y2="400" stroke="#30363d" stroke-width="2"/>
+<path d="M 120.0 400.0 L 1080.0 152.0" stroke="#db61a2" stroke-width="4" fill="none"/>
+<path d="M 120.0 400.0 L 1080.0 90.0" stroke="#8957e5" stroke-width="4" fill="none"/>
+<path d="M 120.0 400.0 L 1080.0 400.0" stroke="#10b981" stroke-width="5" fill="none"/>
+<text x="750.0" y="76.0" font-size="20" font-weight="700" fill="#c4b5fd">Paid apps $15/mo → $540</text>
+<text x="750.0" y="186.0" font-size="20" font-weight="700" fill="#f9a8d4">Paid apps $12/mo → $432</text>
+<text x="653.3333333333334" y="384.0" font-size="21" font-weight="800" fill="#10b981">FxckFlow $0/mo → $0 forever</text>
+<g font-size="16" fill="#9fb3c8"><text x="106.0" y="430">Month 0</text><text x="410.0" y="430">Year 1</text><text x="730.0" y="430">Year 2</text><text x="1050.0" y="430">Year 3</text></g></g></svg>
