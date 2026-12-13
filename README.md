@@ -4,6 +4,7 @@
 
 <br />
 
+[![Download APK (GitHub Releases)](https://img.shields.io/badge/Download-Android%20APK%20(v1.0.0)-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/zackruce/fxckflow/releases/latest)
 [![Free & Open Source](https://img.shields.io/badge/Price-%240%2Fmo%20%C2%B7%20No%20Subscription-10B981?style=for-the-badge)](https://github.com/zackruce/fxckflow)
 [![BYO Free Gemini Key](https://img.shields.io/badge/Gemini%20API-BYO%20Free%20Key-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://aistudio.google.com/apikey)
 [![Offline whisper.cpp](https://img.shields.io/badge/Offline-whisper.cpp-FF6F00?style=for-the-badge)](android-app/app/src/main/cpp/offline/)
@@ -20,7 +21,7 @@
   bring your own <strong>free Google AI Studio Gemini API key</strong> or run <strong>100% offline with <code>whisper.cpp</code></strong>.
 </h3>
 
-[Why FxckFlow?](#-why-fxckflow-vs-paid-voice-to-text-subscriptions) · [Voice Modes](#-voice-modes) · [Architecture](#-architecture--voice-to-text-pipeline) · [Free Gemini Key](#-get-your-free-gemini-api-key-2-minutes) · [Build & Install](#-human-setup--development-guide) · [AI Agents](#-ai-agent-setup--workflow) · [FAQ](#-faq)
+[Download APK](#-download--install-manual-or-local-ai-setup) · [Why FxckFlow?](#-why-fxckflow-vs-paid-voice-to-text-subscriptions) · [Voice Modes](#-voice-modes) · [Architecture](#-architecture--voice-to-text-pipeline) · [Free Gemini Key](#-get-your-free-gemini-api-key-2-minutes) · [Build & Install](#-human-setup--development-guide) · [AI Agents](#-ai-agent-setup--workflow) · [FAQ](#-faq)
 
 </div>
 
@@ -29,6 +30,19 @@
 > [!IMPORTANT]
 > **Zero Subscriptions. Zero Paywalls. Zero Hardcoded Keys.**
 > FxckFlow never charges a monthly fee and never ships with a personal or bundled API key. Cloud voice modes (**Dictate**, **Translate**, **Interpret**, **Ask**) connect directly from your phone to Google's Gemini API using **your own free API key** from Google AI Studio (`android:allowBackup="false"`). Want 100% offline dictation with **no API key and no internet at all**? Switch to **Local Offline (`whisper.cpp`)** inside the app.
+
+---
+
+## 📲 Download & Install (Manual or Local AI Setup)
+
+> **[⬇️ Download FxckFlow Android APK (GitHub Releases)](https://github.com/zackruce/fxckflow/releases/latest)**  
+> Pre-built `arm64-v8a` APK (`FxckFlow-v1.0.0-arm64.apk`, ~10.3 MB) for Android 13+ (API 33+) with both the Rust JNI core (`libfxckflow_jni.so`) and on-device `whisper.cpp` offline engine (`libfxckflow_whisper.so`) bundled.
+
+Choose whichever setup style you prefer:
+
+- **Option 1 — Install Manually (Fastest):** Download `FxckFlow-v1.0.0-arm64.apk` from **[GitHub Releases](https://github.com/zackruce/fxckflow/releases/latest)**, install it on your Android device, grant **Microphone**, **Overlay**, and **Accessibility** permissions, and paste your free Google AI Studio Gemini API key (or switch to **Local Offline `whisper.cpp`** inside Settings).
+- **Option 2 — Let Your Local AI Clone & Build It For You:** Give `https://github.com/zackruce/fxckflow` to your local AI coding assistant (Claude Code, Codex, Cursor, Windsurf, Aider, etc.) and ask:
+  > *"Clone https://github.com/zackruce/fxckflow, read AGENTS.md, run the tests, and build & install the FxckFlow Android APK for me."*
 
 ---
 
