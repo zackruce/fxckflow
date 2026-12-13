@@ -1,4 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-label="Voice waveform becomes clean text injected at the cursor"><rect width="1200" height="330" rx="16" fill="#0d1117"/><g font-family="Segoe UI, Helvetica, Arial, sans-serif"><rect x="90" y="150" width="14" height="0" rx="7" fill="#10b981"/><rect x="116" y="81" width="14" height="139" rx="7" fill="#10b981"/><rect x="142" y="132" width="14" height="36" rx="7" fill="#10b981"/><rect x="168" y="85" width="14" height="130" rx="7" fill="#10b981"/><rect x="194" y="115" width="14" height="69" rx="7" fill="#10b981"/><rect x="220" y="94" width="14" height="112" rx="7" fill="#10b981"/><rect x="246" y="101" width="14" height="98" rx="7" fill="#10b981"/><rect x="272" y="107" width="14" height="87" rx="7" fill="#10b981"/><rect x="298" y="90" width="14" height="120" rx="7" fill="#10b981"/><rect x="324" y="122" width="14" height="56" rx="7" fill="#10b981"/><rect x="350" y="83" width="14" height="135" rx="7" fill="#10b981"/><rect x="376" y="140" width="14" height="21" rx="7" fill="#10b981"/><rect x="402" y="80" width="14" height="140" rx="7" fill="#10b981"/><rect x="428" y="142" width="14" height="15" rx="7" fill="#10b981"/><rect x="454" y="82" width="14" height="136" rx="7" fill="#10b981"/><rect x="480" y="125" width="14" height="50" rx="7" fill="#10b981"/><rect x="506" y="88" width="14" height="123" rx="7" fill="#10b981"/><rect x="532" y="109" width="14" height="82" rx="7" fill="#10b981"/><text x="640" y="118" font-size="44" fill="#f59e0b">➜</text>
-<rect x="710" y="64" width="420" height="172" rx="18" fill="#161b22" stroke="#30363d"/>
-<text x="742" y="118" font-size="23" fill="#fff">Clean, punctuated text,</text><text x="742" y="152" font-size="23" fill="#fff">injected at your cursor —</text><text x="742" y="186" font-size="23" fill="#10b981">in any Android app.</text>
-<text x="90" y="286" font-size="20" fill="#9fb3c8">16 kHz voice · adaptive VAD · focus guard · shake-to-undo</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Animated voice-to-text pipeline from 16 kHz waveform through Rust DSP and BYO Gemini or offline whisper.cpp to cursor injection">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060c16"/>
+      <stop offset="100%" stop-color="#0e172a"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    .mono { font-family: 'Cascadia Code', Consolas, monospace; }
+    @keyframes w1 { 0%, 100% { height: 14px; y: 143px; } 50% { height: 48px; y: 126px; } }
+    @keyframes w2 { 0%, 100% { height: 40px; y: 130px; } 50% { height: 16px; y: 142px; } }
+    @keyframes w3 { 0%, 100% { height: 22px; y: 139px; } 50% { height: 54px; y: 123px; } }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    .b1 { animation: w1 0.8s ease-in-out infinite; }
+    .b2 { animation: w2 0.7s ease-in-out infinite; }
+    .b3 { animation: w3 0.95s ease-in-out infinite; }
+    .cur { animation: blink 1s step-end infinite; }
+  </style>
+
+  <rect width="1200" height="280" rx="16" fill="url(#bg)"/>
+  <text x="36" y="40" class="sans" font-size="21" font-weight="800" fill="#f8fafc">Live Voice-to-Text Pipeline (BYO Free Gemini Key or Offline whisper.cpp)</text>
+  <text x="36" y="62" class="sans" font-size="13" fill="#94a3b8">16 kHz PCM capture → Rust adaptive VAD &amp; generation fencing → Cloud or Offline engine → Focus-guarded UTF-16 splice</text>
+
+  <!-- Paths for Animated Data Pulses -->
+  <path id="f1" d="M 250 150 L 320 150" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.65"/>
+  <path id="f2" d="M 550 124 L 620 124" fill="none" stroke="#34d399" stroke-width="2.5" stroke-opacity="0.65"/>
+  <path id="f3" d="M 550 184 L 620 184" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-opacity="0.65"/>
+  <path id="f4" d="M 856 150 L 916 150" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-opacity="0.7"/>
+
+  <circle r="4.5" fill="#38bdf8"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
+  <circle r="4.5" fill="#34d399"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#f2"/></animateMotion></circle>
+  <circle r="4.5" fill="#fbbf24"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#f3"/></animateMotion></circle>
+  <circle r="5" fill="#a5b4fc"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#f4"/></animateMotion></circle>
+
+  <!-- Step 1: Waveform -->
+  <rect x="36" y="92" width="214" height="120" rx="14" fill="#0b1526" stroke="#38bdf8" stroke-opacity="0.5"/>
+  <text x="143" y="114" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#7dd3fc">1. 16 kHz PCM VOICE</text>
+  <g>
+    <rect x="64" y="143" width="8" height="14" rx="4" fill="#38bdf8" class="b1"/>
+    <rect x="80" y="130" width="8" height="40" rx="4" fill="#22d3ee" class="b2"/>
+    <rect x="96" y="139" width="8" height="22" rx="4" fill="#34d399" class="b3"/>
+    <rect x="112" y="130" width="8" height="40" rx="4" fill="#38bdf8" class="b2"/>
+    <rect x="128" y="143" width="8" height="14" rx="4" fill="#818cf8" class="b1"/>
+    <rect x="144" y="139" width="8" height="22" rx="4" fill="#34d399" class="b3"/>
+    <rect x="160" y="130" width="8" height="40" rx="4" fill="#22d3ee" class="b2"/>
+    <rect x="176" y="143" width="8" height="14" rx="4" fill="#38bdf8" class="b1"/>
+    <rect x="192" y="139" width="8" height="22" rx="4" fill="#818cf8" class="b3"/>
+    <rect x="208" y="130" width="8" height="40" rx="4" fill="#34d399" class="b2"/>
+  </g>
+  <text x="143" y="200" text-anchor="middle" class="sans" font-size="11" fill="#64748b">Floating Bubble Capture</text>
+
+  <!-- Step 2: Rust Core -->
+  <rect x="320" y="92" width="230" height="120" rx="14" fill="#0b1526" stroke="#818cf8" stroke-opacity="0.55"/>
+  <text x="336" y="116" class="mono" font-size="11.5" font-weight="700" fill="#c7d2fe">2. RUST CORE (JNI)</text>
+  <text x="336" y="142" class="sans" font-size="12.5" fill="#e2e8f0">• Adaptive Noise Floor &amp; VAD</text>
+  <text x="336" y="164" class="sans" font-size="12.5" fill="#e2e8f0">• Generation-Fenced Frames</text>
+  <text x="336" y="186" class="sans" font-size="12.5" fill="#94a3b8">• Dictionary &amp; Style Rules</text>
+
+  <!-- Step 3: Dual Engine -->
+  <rect x="620" y="92" width="236" height="56" rx="12" fill="#07221d" stroke="#34d399" stroke-opacity="0.6"/>
+  <text x="636" y="115" class="mono" font-size="11.5" font-weight="700" fill="#6ee7b7">BYO FREE GEMINI KEY</text>
+  <text x="636" y="134" class="sans" font-size="11.5" fill="#a7f3d0">Direct TLS → Google AI Studio</text>
+
+  <rect x="620" y="156" width="236" height="56" rx="12" fill="#231907" stroke="#f59e0b" stroke-opacity="0.6"/>
+  <text x="636" y="179" class="mono" font-size="11.5" font-weight="700" fill="#fde68a">OFFLINE WHISPER.CPP</text>
+  <text x="636" y="198" class="sans" font-size="11.5" fill="#fef3c7">On-device ARM64 · No Internet</text>
+
+  <!-- Step 4: Cursor Injection -->
+  <rect x="916" y="92" width="248" height="120" rx="14" fill="#0f172a" stroke="#34d399" stroke-opacity="0.6" stroke-width="1.4"/>
+  <text x="932" y="116" class="mono" font-size="11" font-weight="700" fill="#4ade80">4. ANY ANDROID APP</text>
+  <text x="932" y="144" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">Clean, punctuated text,</text>
+  <text x="932" y="164" class="sans" font-size="13.5" font-weight="700" fill="#f8fafc">injected at your cursor.</text>
+  <rect x="1096" y="150" width="2.5" height="17" fill="#38bdf8" class="cur"/>
+  <text x="932" y="194" class="mono" font-size="10.5" fill="#94a3b8">Focus Guard · Shake-to-Undo</text>
+
+  <!-- Footer -->
+  <text x="600" y="252" text-anchor="middle" class="mono" font-size="12" fill="#64748b">Zero middleman servers · allowBackup="false" · Auto-hides on password &amp; banking fields</text>
+  <rect x="1" y="1" width="1198" height="278" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5"/>
+</svg>

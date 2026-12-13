@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290" role="img" aria-label="FxckFlow CLI Test and Android Build Terminal Showcase">
+  <defs>
+    <linearGradient id="termBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050a12"/>
+      <stop offset="100%" stop-color="#0c1526"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .mono { font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .cursor { animation: blink 1s step-end infinite; }
+    .p { animation: pulse 1.8s ease-in-out infinite; }
+  </style>
+
+  <rect width="1200" height="290" rx="16" fill="url(#termBg)"/>
+  <rect x="0" y="0" width="1200" height="40" rx="16" fill="#0f172a"/>
+  <rect x="0" y="24" width="1200" height="16" fill="#0f172a"/>
+  <circle cx="24" cy="20" r="6" fill="#ef4444"/>
+  <circle cx="44" cy="20" r="6" fill="#f59e0b"/>
+  <circle cx="64" cy="20" r="6" fill="#22c55e"/>
+  <text x="600" y="24" text-anchor="middle" class="mono" font-size="12.5" fill="#94a3b8">fxckflow — Rust JNI Core + Jetpack Compose + whisper.cpp</text>
+
+  <g transform="translate(1018, 9)">
+    <rect width="162" height="22" rx="11" fill="#052e16" stroke="#34d399" stroke-opacity="0.6"/>
+    <circle cx="14" cy="11" r="3.5" fill="#4ade80" class="p"/>
+    <text x="88" y="14.5" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#86efac">30/30 RUST TESTS</text>
+  </g>
+
+  <g class="mono" font-size="13.5">
+    <text x="28" y="76" fill="#38bdf8">PS&gt;</text>
+    <text x="64" y="76" fill="#f8fafc">.\test-pc.ps1</text>
+    <text x="64" y="100" fill="#4ade80">✓ cargo test --workspace: 30 passed; 0 failed · streaming &amp; policy smoke tests OK</text>
+
+    <text x="28" y="134" fill="#38bdf8">PS&gt;</text>
+    <text x="64" y="134" fill="#f8fafc">.\build-offline.ps1 &amp;&amp; .\build-android.ps1</text>
+    <text x="64" y="158" fill="#fbbf24">⚡ Built libfxckflow_jni.so + libfxckflow_whisper.so (arm64-v8a · 16 KiB aligned)</text>
+    <text x="64" y="182" fill="#4ade80">✓ Output APK: android-app/app/build/outputs/apk/debug/app-debug.apk (~10.3 MB)</text>
+
+    <text x="28" y="216" fill="#38bdf8">PS&gt;</text>
+    <text x="64" y="216" fill="#f8fafc">.\deploy-emulator.ps1</text>
+    <text x="64" y="240" fill="#a5b4fc">✓ Installed on Android API 35 — paste free Gemini key or enable Local Offline whisper.cpp</text>
+    <rect x="782" y="226" width="9" height="17" fill="#34d399" class="cursor"/>
+  </g>
+
+  <rect x="1" y="1" width="1198" height="288" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5"/>
+</svg>

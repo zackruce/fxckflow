@@ -1,9 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-label="FxckFlow zero dollars over three years versus 432 to 540 dollars for paid dictation apps"><rect width="1200" height="470" rx="16" fill="#0d1117"/><g font-family="Segoe UI, Helvetica, Arial, sans-serif"><text x="48" y="52" font-size="28" font-weight="700" fill="#fff">What dictation costs over 3 years</text>
-<line x1="120" y1="400" x2="1080" y2="400" stroke="#30363d" stroke-width="2"/><line x1="120" y1="90" x2="120" y2="400" stroke="#30363d" stroke-width="2"/>
-<path d="M 120.0 400.0 L 1080.0 152.0" stroke="#db61a2" stroke-width="4" fill="none"/>
-<path d="M 120.0 400.0 L 1080.0 90.0" stroke="#8957e5" stroke-width="4" fill="none"/>
-<path d="M 120.0 400.0 L 1080.0 400.0" stroke="#10b981" stroke-width="5" fill="none"/>
-<text x="750.0" y="76.0" font-size="20" font-weight="700" fill="#c4b5fd">Paid apps $15/mo → $540</text>
-<text x="750.0" y="186.0" font-size="20" font-weight="700" fill="#f9a8d4">Paid apps $12/mo → $432</text>
-<text x="653.3333333333334" y="384.0" font-size="21" font-weight="800" fill="#10b981">FxckFlow $0/mo → $0 forever</text>
-<g font-size="16" fill="#9fb3c8"><text x="106.0" y="430">Month 0</text><text x="410.0" y="430">Year 1</text><text x="730.0" y="430">Year 2</text><text x="1050.0" y="430">Year 3</text></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="1200" height="310" role="img" aria-label="FxckFlow zero dollars over three years versus 432 to 540 dollars for paid dictation apps">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060c16"/>
+      <stop offset="100%" stop-color="#0e172a"/>
+    </linearGradient>
+    <linearGradient id="redBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+    <linearGradient id="amberBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+    <linearGradient id="greenBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .sans { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
+    .mono { font-family: 'Cascadia Code', Consolas, monospace; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .p { animation: pulse 2s ease-in-out infinite; }
+  </style>
+
+  <rect width="1200" height="310" rx="16" fill="url(#bg)"/>
+  <text x="36" y="44" class="sans" font-size="22" font-weight="800" fill="#f8fafc">What Voice Dictation Costs Over 3 Years</text>
+  <text x="36" y="66" class="sans" font-size="13.5" fill="#94a3b8">Cumulative 36-month subscription cost vs. FxckFlow open-source BYO free Gemini key or offline whisper.cpp</text>
+
+  <g transform="translate(888, 24)">
+    <rect width="276" height="36" rx="18" fill="#052e16" stroke="#34d399" stroke-opacity="0.7" stroke-width="1.2"/>
+    <circle cx="20" cy="18" r="4.5" fill="#4ade80" class="p"/>
+    <text x="34" y="22.5" class="mono" font-size="12.5" font-weight="700" fill="#86efac">SAVE $432–$540 / 3 YRS</text>
+  </g>
+
+  <!-- Row 1: $15/mo -->
+  <text x="36" y="118" class="sans" font-size="14.5" font-weight="600" fill="#cbd5e1">Paid Apps ($15/mo)</text>
+  <rect x="280" y="98" width="760" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <rect x="280" y="98" width="740" height="28" rx="8" fill="url(#redBar)">
+    <animate attributeName="width" from="0" to="740" dur="1.4s" fill="freeze"/>
+  </rect>
+  <text x="1054" y="117" class="mono" font-size="15" font-weight="800" fill="#fda4af">$540</text>
+
+  <!-- Row 2: $12/mo -->
+  <text x="36" y="172" class="sans" font-size="14.5" font-weight="600" fill="#cbd5e1">Paid Apps ($12/mo)</text>
+  <rect x="280" y="152" width="760" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <rect x="280" y="152" width="592" height="28" rx="8" fill="url(#amberBar)">
+    <animate attributeName="width" from="0" to="592" dur="1.2s" fill="freeze"/>
+  </rect>
+  <text x="886" y="171" class="mono" font-size="15" font-weight="800" fill="#fde68a">$432</text>
+
+  <!-- Row 3: FxckFlow -->
+  <text x="36" y="226" class="sans" font-size="15" font-weight="800" fill="#f8fafc">FxckFlow ($0/mo)</text>
+  <rect x="280" y="206" width="760" height="28" rx="8" fill="#0f172a" stroke="#1e293b"/>
+  <rect x="280" y="206" width="16" height="28" rx="8" fill="url(#greenBar)">
+    <animate attributeName="width" values="12;24;14" dur="2.4s" repeatCount="indefinite"/>
+  </rect>
+  <text x="316" y="225" class="mono" font-size="15" font-weight="800" fill="#4ade80">$0 forever (MIT License · BYO Free Gemini Key or Offline whisper.cpp)</text>
+
+  <!-- Timeline Axis -->
+  <line x1="280" y1="258" x2="1040" y2="258" stroke="#334155" stroke-width="1"/>
+  <g class="mono" font-size="11.5" fill="#64748b">
+    <text x="280" y="280">Month 0</text>
+    <text x="533" y="280" text-anchor="middle">Year 1 ($144–$180)</text>
+    <text x="786" y="280" text-anchor="middle">Year 2 ($288–$360)</text>
+    <text x="1040" y="280" text-anchor="end">Year 3 ($432–$540)</text>
+  </g>
+
+  <rect x="1" y="1" width="1198" height="308" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.5"/>
+</svg>

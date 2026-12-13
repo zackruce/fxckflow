@@ -53,6 +53,17 @@ Most modern AI dictation apps (like Wispr Flow and similar subscription keyboard
 
 **FxckFlow** gives you the same fast, system-wide floating-bubble workflow on Android — **for $0/month, completely open source**:
 
+<div align="center">
+
+<img src="docs/charts/cost.svg" alt="FxckFlow zero dollars over three years versus 432 to 540 dollars for paid dictation apps" width="100%" />
+
+</div>
+
+<details open>
+<summary><strong>📊 Full Feature & Privacy Comparison</strong></summary>
+
+<br />
+
 | Feature | **FxckFlow (Open Source)** | Paid Subscription Dictation Apps |
 |---|---|---|
 | **Monthly Price** | **$0 / month forever** (MIT License) | $12 – $15 / month recurring |
@@ -64,15 +75,22 @@ Most modern AI dictation apps (like Wispr Flow and similar subscription keyboard
 | **Privacy & Backups** | `allowBackup="false"`, auto-hides on password & banking fields | Account + telemetry required |
 | **Auditable & Hackable** | **100% open source** (`README.md`, `AGENTS.md`, `llms.txt`) | Closed source |
 
-<div align="center">
-
-<img src="docs/charts/cost.svg" alt="FxckFlow zero dollars over three years versus 432 to 540 dollars for paid dictation apps" width="100%" />
-
-</div>
+</details>
 
 ---
 
 ## ✨ Voice Modes
+
+<div align="center">
+
+<img src="docs/charts/voice-modes.svg" alt="Five voice modes: Dictate, Translate, Interpret, Ask, Local Offline" width="100%" />
+
+</div>
+
+<details>
+<summary><strong>🎛️ Mode Wire Contracts & Engine Highlights</strong></summary>
+
+<br />
 
 | Mode | Wire Name | Engine | What It Does |
 |---|---|---|---|
@@ -82,21 +100,28 @@ Most modern AI dictation apps (like Wispr Flow and similar subscription keyboard
 | **Ask** | `ask` | Gemini Live / REST | Hands-free voice Q&A with an instant answer card or inline text insertion |
 | **Local Offline** | `local_dictation` | On-device `whisper.cpp` | 100% private offline English dictation — **no API key, no internet required** |
 
-<div align="center">
-
-<img src="docs/charts/voice-modes.svg" alt="Five voice modes: Dictate, Translate, Interpret, Ask, Local Offline" width="100%" />
-
-</div>
-
 ### Highlights Built Into the Rust + Android Engine
 - **Floating Liquid Glass Bubble** — Drag-and-snap overlay (`FxckFlowService`) that stays out of your way and automatically hides on password fields and banking apps.
 - **Focus-Identity Commit Guard & Safe Undo** — Rust policy engine (`policy.rs`) verifies the target text field hasn't changed mid-dictation before splicing UTF-16 text, with **shake-to-undo** recovery.
 - **Local SQLite Personalization** — Custom vocabulary/dictionary replacements (word-boundary aware), voice snippets, per-app tone/style rules, and full local dictation history (`storage.rs`, `personalization.rs`).
 - **Strict Credential Isolation** — `SessionCredentialHolder` stores your BYO Gemini key in `MODE_PRIVATE` storage and enforces TLS (`https`/`wss`) + strict `generativelanguage.googleapis.com:443` host allow-listing.
 
+</details>
+
 ---
 
 ## 🏗️ Architecture & Voice-to-Text Pipeline
+
+<div align="center">
+
+<img src="docs/charts/waveform.svg" alt="Voice waveform becomes clean text injected at your cursor in any Android app" width="100%" />
+
+</div>
+
+<details>
+<summary><strong>🗺️ Expand Full Mermaid System Architecture & Sequence Diagram</strong></summary>
+
+<br />
 
 ### System Architecture
 
@@ -129,13 +154,7 @@ flowchart TB
     RUST_CORE <-- "WSS / HTTPS (TLS + Host Allow-List)" --> GEMINI
 ```
 
-### Voice-to-Text Pipeline
-
-<div align="center">
-
-<img src="docs/charts/waveform.svg" alt="Voice waveform becomes clean text injected at your cursor in any Android app" width="100%" />
-
-</div>
+### Voice-to-Text Sequence
 
 ```mermaid
 sequenceDiagram
@@ -160,6 +179,8 @@ sequenceDiagram
     Policy->>Acc: Verify focus identity & compute UTF-16 splice
     Acc-->>User: Inject clean text at cursor (shake to undo)
 ```
+
+</details>
 
 ---
 
@@ -187,25 +208,18 @@ export GEMINI_API_KEY="YOUR_FREE_GEMINI_API_KEY"
 
 ---
 
-## 📁 Project Structure
-
-| Path | Description |
-|---|---|
-| `crates/fxckflow-core/` | Pure Rust core: `audio.rs`, `modes.rs`, `personalization.rs`, `policy.rs`, `state.rs`, `storage.rs`, `streaming.rs`, `transport.rs` (30 unit tests). |
-| `crates/fxckflow-jni/` | Rust `cdylib` (`libfxckflow_jni.so`) JNI bindings for Android. |
-| `crates/fxckflow-cli/` | Desktop CLI for streaming, recorded transcription, translation, and policy verification. |
-| `android-app/app/src/main/java/com/fxckflow/` | Kotlin app: `app/SettingsStore.kt`, `ui/MainActivity.kt`, `ui/GlassOptics.kt`, `service/FxckFlowService.kt`, `service/FxckFlowAccessibilityService.kt`, `local/WhisperOffline.kt`, `rust/FxckFlowNativeBridge.kt`. |
-| `android-app/app/src/main/cpp/offline/` | CMake + C++ JNI bridge for on-device `whisper.cpp` (16 KiB ARM64 page alignment). |
-| `docs/banner.svg` & `fxckflow-design/` | Clean vector SVG banner, brand mark, and mode icons. |
-| `test-pc.ps1` | Runs `cargo test --workspace` + `fxckflow-cli` streaming & policy smoke tests. |
-| `build-android.ps1` | Cross-compiles `libfxckflow_jni.so` (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and builds the Debug APK. |
-| `build-offline.ps1` | Clones pinned `whisper.cpp` and builds `libfxckflow_whisper.so` for `arm64-v8a` and `x86_64`. |
-| `start-emulator.ps1` / `deploy-emulator.ps1` | Launches Android API 35 AVD and installs/starts FxckFlow. |
-| `AGENTS.md` / `llms.txt` | Operational guide for AI coding agents & structured summary for AI search engines. |
-
----
-
 ## 🚀 Human Setup & Development Guide
+
+<div align="center">
+
+<img src="docs/terminal.svg" alt="FxckFlow CLI Test and Android Build Terminal Showcase" width="100%" />
+
+</div>
+
+<details open>
+<summary><strong>🛠️ Prerequisites, Rust Tests, Android APK Build & Emulator Deploy</strong></summary>
+
+<br />
 
 ### Prerequisites
 
@@ -266,6 +280,29 @@ On first launch inside FxckFlow:
 1. Grant **Microphone**, **Display over other apps (Overlay)**, and **Accessibility Service** permissions.
 2. Open **Settings → Gemini API Key** to paste your free Google AI Studio key (or open **Settings → Local Offline** to download the SHA-256 verified `ggml-base.en-q5_1.bin` model).
 3. Tap the floating FxckFlow bubble in any Android text field to start dictating.
+
+</details>
+
+<details>
+<summary><strong>📁 Project Structure</strong></summary>
+
+<br />
+
+| Path | Description |
+|---|---|
+| `crates/fxckflow-core/` | Pure Rust core: `audio.rs`, `modes.rs`, `personalization.rs`, `policy.rs`, `state.rs`, `storage.rs`, `streaming.rs`, `transport.rs` (30 unit tests). |
+| `crates/fxckflow-jni/` | Rust `cdylib` (`libfxckflow_jni.so`) JNI bindings for Android. |
+| `crates/fxckflow-cli/` | Desktop CLI for streaming, recorded transcription, translation, and policy verification. |
+| `android-app/app/src/main/java/com/fxckflow/` | Kotlin app: `app/SettingsStore.kt`, `ui/MainActivity.kt`, `ui/GlassOptics.kt`, `service/FxckFlowService.kt`, `service/FxckFlowAccessibilityService.kt`, `local/WhisperOffline.kt`, `rust/FxckFlowNativeBridge.kt`. |
+| `android-app/app/src/main/cpp/offline/` | CMake + C++ JNI bridge for on-device `whisper.cpp` (16 KiB ARM64 page alignment). |
+| `docs/` & `fxckflow-design/` | Animated vector SVG banner, pipeline/mode/cost charts, terminal showcase, and brand icons. |
+| `test-pc.ps1` | Runs `cargo test --workspace` + `fxckflow-cli` streaming & policy smoke tests. |
+| `build-android.ps1` | Cross-compiles `libfxckflow_jni.so` (`arm64-v8a`, `armeabi-v7a`, `x86_64`) and builds the Debug APK. |
+| `build-offline.ps1` | Clones pinned `whisper.cpp` and builds `libfxckflow_whisper.so` for `arm64-v8a` and `x86_64`. |
+| `start-emulator.ps1` / `deploy-emulator.ps1` | Launches Android API 35 AVD and installs/starts FxckFlow. |
+| `AGENTS.md` / `llms.txt` | Operational guide for AI coding agents & structured summary for AI search engines. |
+
+</details>
 
 ---
 
