@@ -13,6 +13,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](android-app/)
 [![Android](https://img.shields.io/badge/Android-API%2033%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](android-app/app/build.gradle.kts)
 [![Tests](https://img.shields.io/badge/Rust%20Tests-30%2F30%20Passing-22C55E?style=flat-square)](crates/fxckflow-core/)
+[![AI Ready](https://img.shields.io/badge/AI%20Ready-AGENTS.md%20%7C%20llms.txt-a855f7?style=flat-square)](AGENTS.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 <h3>
@@ -21,7 +22,7 @@
   bring your own <strong>free Google AI Studio Gemini API key</strong> or run <strong>100% offline with <code>whisper.cpp</code></strong>.
 </h3>
 
-[Download APK](#-download--install-manual-or-local-ai-setup) · [Why FxckFlow?](#-why-fxckflow-vs-paid-voice-to-text-subscriptions) · [Voice Modes](#-voice-modes) · [Architecture](#-architecture--voice-to-text-pipeline) · [Free Gemini Key](#-get-your-free-gemini-api-key-2-minutes) · [Build & Install](#-human-setup--development-guide) · [AI Agents](#-ai-agent-setup--workflow) · [FAQ](#-faq)
+[Download APK](#download--releases) · [Why FxckFlow?](#-why-fxckflow-vs-paid-voice-to-text-subscriptions) · [Voice Modes](#-voice-modes) · [Architecture](#-architecture--voice-to-text-pipeline) · [Free Gemini Key](#-get-your-free-gemini-api-key-2-minutes) · [Build & Install](#-human-setup--development-guide) · [AI Agents](#-ai-agent-setup--workflow) · [FAQ](#-faq)
 
 </div>
 
@@ -33,7 +34,7 @@
 
 ---
 
-## 📲 Download & Install (Manual or Local AI Setup)
+## Download & Releases
 
 > **[⬇️ Download FxckFlow Android APK (GitHub Releases)](https://github.com/zackruce/fxckflow/releases/latest)**  
 > Pre-built `arm64-v8a` APK (`FxckFlow-v1.0.0-arm64.apk`, ~10.3 MB) for Android 13+ (API 33+) with both the Rust JNI core (`libfxckflow_jni.so`) and on-device `whisper.cpp` offline engine (`libfxckflow_whisper.so`) bundled.
