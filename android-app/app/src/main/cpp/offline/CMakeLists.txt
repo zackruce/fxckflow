@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.16)
+project(fxckflow_whisper LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(WHISPER_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(WHISPER_CURL OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_CPU_ALL_VARIANTS OFF CACHE BOOL "" FORCE)
+set(GGML_CCACHE OFF CACHE BOOL "" FORCE)
+add_subdirectory("${WHISPER_SRC}" whisper EXCLUDE_FROM_ALL)
+add_library(fxckflow_whisper SHARED bridge.cpp)
+target_link_libraries(fxckflow_whisper PRIVATE whisper log)
+
+
+# Keep the same Whisper build compatible with 4 KiB and 16 KiB page devices.
+if(ANDROID AND ANDROID_ABI STREQUAL "arm64-v8a")
+    target_link_options(fxckflow_whisper PRIVATE "-Wl,-z,max-page-size=16384")
+endif()

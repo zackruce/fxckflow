@@ -1,0 +1,53 @@
+# Rust build outputs
+/target/
+**/target/
+
+# Local downloaded toolchain (Android SDK/NDK, Gradle, cargo-ndk, whisper.cpp, AVDs, models)
+/.tools/
+
+# Third-party APKs, reverse-engineering dumps, and built APK artifacts
+*.apk
+*.apks
+*.aab
+/extracted_apks/
+/re_evidence/
+
+# Android Gradle & IDE caches
+android-app/.gradle/
+android-app/.kotlin/
+android-app/.idea/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/app/.cxx/
+
+# Generated native shared libraries (rebuilt by build-android.ps1 and build-offline.ps1)
+android-app/app/src/main/jniLibs/
+
+# Never commit private API keys or local secrets
+.env
+.env.local
+.env.*.local
+android-app/app/src/main/assets/fxckflow_private_gemini_key.txt
+
+# Internal handoff, QA reports, and scratch design dumps (keep clean vector SVGs)
+FxckFlow_Beta_Implementation_Handoff.md
+fxckflow-design/native-*/
+fxckflow-design/qa/
+fxckflow-design/baseline/
+fxckflow-design/trace-parts/
+fxckflow-design/*.stage
+fxckflow-design/*.csv
+fxckflow-design/*.md
+fxckflow-design/*.png
+fxckflow-design/*.jpg
+fxckflow-design/trace_vectors.py
+fxckflow-design/Build_Private_Gemini.*
+
+# Logs, temporary files, and OS metadata
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini

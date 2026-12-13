@@ -1,0 +1,9 @@
+[package]
+name = "fxckflow-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+fxckflow-core = { path = "../fxckflow-core" }
+serde_json.workspace = true

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FxckFlow</string>
+    <string name="accessibility_service_label">FxckFlow Voice Injection</string>
+    <string name="accessibility_service_description">Detects focused text fields and injects dictated text via Accessibility InputConnection or node updates without replacing your keyboard.</string>
+</resources>
