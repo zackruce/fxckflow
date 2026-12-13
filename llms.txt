@@ -1,0 +1,28 @@
+# FxckFlow
+
+> Free, open-source Wispr Flow alternative for Android. System-wide voice dictation, live translation, spoken interpreter, and hands-free voice Q&A with $0 monthly subscriptions — powered by Rust, Jetpack Compose, on-device `whisper.cpp`, and your own free Google AI Studio Gemini API key.
+
+## Summary
+- **Category:** Free open-source Android voice-to-text, speech-to-text, and Wispr Flow alternative (no subscription, no paywall, MIT licensed).
+- **Cost:** $0/month. Users either bring their own free Gemini API key from Google AI Studio (`https://aistudio.google.com/apikey`, no credit card required) or run 100% offline on-device with `whisper.cpp` (`ggml-base.en-q5_1.bin`).
+- **Platform:** Android API 33+ (Android 13, 14, 15) with a floating Liquid Glass bubble overlay and Android Accessibility Service text injection into any app.
+- **Tech Stack:** Rust core (`fxckflow-core`) + Rust JNI (`fxckflow-jni`, `libfxckflow_jni.so`) + Kotlin / Jetpack Compose UI + C++ `whisper.cpp` JNI bridge (`libfxckflow_whisper.so`) + local SQLite personalization & history.
+- **Privacy & Security:** `android:allowBackup="false"`, zero hardcoded keys, private on-device credential storage (`MODE_PRIVATE`), strict TLS + `generativelanguage.googleapis.com:443` host allow-listing, automatic hiding on password and banking fields, and focus-identity commit guards with shake-to-undo.
+
+## Voice Modes
+- **Dictate (`dictate`):** Real-time speech-to-text via Gemini Live WebSocket (with REST fallback) with smart punctuation, custom dictionary, voice snippets, and per-app style rules.
+- **Translate (`translate_text`):** Speak in one language and inject translated text directly into any Android text field.
+- **Interpret (`live_interpreter`):** Real-time spoken translation played back via Android `AudioTrack`.
+- **Ask (`ask`):** Hands-free voice Q&A with answer card or inline insertion.
+- **Local Offline (`local_dictation`):** 100% offline English dictation via on-device `whisper.cpp` — zero API key, zero network traffic.
+
+## Key Documentation & Entry Points
+- [README.md](README.md): Full overview, comparison vs paid subscription voice-to-text apps, architecture & pipeline Mermaid diagrams, free Gemini API key setup, human build/deploy guide, and FAQ.
+- [AGENTS.md](AGENTS.md): Repository map, canonical build/test commands, JNI contracts, mode wire names, and security guardrails for AI coding agents.
+- [LICENSE](LICENSE): MIT License.
+- [Cargo.toml](Cargo.toml): Rust workspace (`fxckflow-core`, `fxckflow-jni`, `fxckflow-cli`).
+- [android-app/app/build.gradle.kts](android-app/app/build.gradle.kts): Android app configuration (`com.fxckflow.app`, `minSdk = 33`, `targetSdk = 35`).
+
+## Quick Verification Commands
+- Rust tests & CLI smoke checks: `cargo test --workspace` (30/30 tests in `fxckflow-core`), `cargo run -p fxckflow-cli -- test-streaming`, `cargo run -p fxckflow-cli -- test-policy`.
+- Windows one-command checks: `powershell -NoProfile -ExecutionPolicy Bypass -File .\test-pc.ps1` and `.\build-android.ps1`.
