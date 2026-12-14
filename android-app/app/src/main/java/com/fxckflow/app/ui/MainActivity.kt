@@ -320,6 +320,7 @@ private fun HomeScreen(
     }
     val totalWords = stats?.optLong("total_words", 0L) ?: 0L
     val totalCount = stats?.optLong("total_transcriptions", 0L) ?: 0L
+    val avgWpm = stats?.optLong("average_wpm", 0L) ?: 0L
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -327,7 +328,7 @@ private fun HomeScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text("FxckFlow Usage (SQLite in Rust)", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
-                    Text("$totalWords words across $totalCount dictations")
+                    Text(if (avgWpm > 0) "$totalWords words across $totalCount dictations \u00B7 $avgWpm WPM" else "$totalWords words across $totalCount dictations")
                 }
             }
         }
@@ -816,6 +817,18 @@ private fun HomeDeck(mic: Boolean, overlay: Boolean, ax: Boolean, onMic: () -> U
         if (localEnabled) value = withContext(Dispatchers.IO) { WhisperOffline.installed(context) }
     }
     val localReady = localEnabled && installed
+    val usageStats by produceState<Triple<Long, Long, Long>?>(null) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                val obj = JSONObject(FxckFlowNativeBridge.nativeGetStats())
+                Triple(
+                    obj.optLong("total_words", 0L),
+                    obj.optLong("total_transcriptions", 0L),
+                    obj.optLong("average_wpm", 0L),
+                )
+            }.getOrNull()
+        }
+    }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp),
         contentPadding = PaddingValues(bottom = 16.dp)) {
         item { ScreenIntro("YOUR VOICE WORKSPACE", "Make it flow.", "Speak instead of typing, in the apps you already use.") }
@@ -850,6 +863,14 @@ private fun HomeDeck(mic: Boolean, overlay: Boolean, ax: Boolean, onMic: () -> U
                     Spacer(Modifier.width(8.dp))
                     Text(pending?.let { "Set up " + it.first.lowercase() } ?: if (snoozed) "Show bubble now" else if (active) "Turn off bubble" else "Turn on bubble",
                         fontWeight = FontWeight.SemiBold)
+                }
+                usageStats?.takeIf { it.second > 0L }?.let { (words, count, wpm) ->
+                    HorizontalDivider(color = Divider)
+                    Text(
+                        if (wpm > 0L) "$words words \u00B7 $count dictations \u00B7 ~$wpm WPM" else "$words words \u00B7 $count dictations",
+                        color = Muted,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
         }
@@ -966,6 +987,15 @@ private fun GettingStartedScreen(onHome: () -> Unit) {
                 Eyebrow("MIC CONTROLS")
                 Text("Hold the mic to switch modes or snooze for 10 minutes. Drag it down to dismiss it.", color = Ink)
                 Text("Online modes send audio for processing. Offline English keeps audio on your device.", color = Muted)
+            }
+        }
+        item {
+            GlassPanel {
+                Eyebrow("VOICE COMMANDS")
+                Text("Say these naturally while dictating (bypassed in Raw style):", color = Ink)
+                Text("Formatting: \"new line\", \"new paragraph\", \"bullet point\"", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("Punctuation: \"question mark\", \"exclamation mark\", \"semicolon\", \"open/close quote\", \"open/close paren\"", color = Muted, style = MaterialTheme.typography.bodySmall)
+                Text("Edits: \"scratch that\" (removes last clause), \"delete last word\" \u00B7 Filler words (\"um\", \"uh\") are cleaned automatically.", color = Muted, style = MaterialTheme.typography.bodySmall)
             }
         }
         item { Button(onClick = onHome, modifier = Modifier.fillMaxWidth()) { Text("Go to Home") } }
