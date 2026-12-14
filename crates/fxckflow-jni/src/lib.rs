@@ -861,3 +861,63 @@ pub extern "system" fn Java_com_fxckflow_rust_FxckFlowNativeBridge_nativeSetStyl
     };
     u8::from(store.set_style_preference(cat, style).is_ok())
 }
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fxckflow_rust_FxckFlowNativeBridge_nativeSearchHistory(
+    mut env: JNIEnv,
+    _class: JClass,
+    query: JString,
+    limit: jint,
+) -> jstring {
+    let q = read_jstring(&mut env, query).unwrap_or_default();
+    let rt = runtime().lock().unwrap_or_else(|e| e.into_inner());
+    let Some(store) = rt.store.as_ref() else {
+        return make_jstring(&mut env, "[]");
+    };
+    let list = store
+        .search_transcriptions(&q, limit.max(1) as usize)
+        .unwrap_or_default();
+    let out = serde_json::to_string(&list).unwrap_or_else(|_| "[]".to_string());
+    make_jstring(&mut env, &out)
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fxckflow_rust_FxckFlowNativeBridge_nativeDeleteHistoryItem(
+    _env: JNIEnv,
+    _class: JClass,
+    id: jlong,
+) -> jboolean {
+    let rt = runtime().lock().unwrap_or_else(|e| e.into_inner());
+    let Some(store) = rt.store.as_ref() else {
+        return 0;
+    };
+    u8::from(store.delete_transcription(id).map(|n| n > 0).unwrap_or(false))
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fxckflow_rust_FxckFlowNativeBridge_nativeClearHistory(
+    _env: JNIEnv,
+    _class: JClass,
+) -> jint {
+    let rt = runtime().lock().unwrap_or_else(|e| e.into_inner());
+    let Some(store) = rt.store.as_ref() else {
+        return 0;
+    };
+    store.clear_transcriptions().unwrap_or(0) as jint
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_fxckflow_rust_FxckFlowNativeBridge_nativeExportHistoryMarkdown(
+    mut env: JNIEnv,
+    _class: JClass,
+    limit: jint,
+) -> jstring {
+    let rt = runtime().lock().unwrap_or_else(|e| e.into_inner());
+    let Some(store) = rt.store.as_ref() else {
+        return make_jstring(&mut env, "");
+    };
+    let md = store
+        .export_transcriptions_markdown(limit.max(1) as usize)
+        .unwrap_or_default();
+    make_jstring(&mut env, &md)
+}

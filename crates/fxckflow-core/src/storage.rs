@@ -43,6 +43,8 @@ pub struct UsageStats {
     pub total_transcriptions: i64,
     pub total_words: i64,
     pub total_duration_ms: i64,
+    #[serde(default)]
+    pub average_wpm: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -252,21 +254,61 @@ impl FlowStore {
              ORDER BY created_at_ms DESC, id DESC
              LIMIT ?1",
         )?;
-        let rows = stmt.query_map(params![limit as i64], |row| {
-            let cat_str: String = row.get(5)?;
-            Ok(TranscriptionRecord {
-                id: row.get(0)?,
-                created_at_ms: row.get(1)?,
-                raw_text: row.get(2)?,
-                final_text: row.get(3)?,
-                package_name: row.get(4)?,
-                style_category: parse_category_key(&cat_str),
-                duration_ms: row.get(6)?,
-                word_count: row.get(7)?,
-                backend: row.get(8)?,
-            })
-        })?;
+        let rows = stmt.query_map(params![limit as i64], row_to_record)?;
         Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn search_transcriptions(
+        &self,
+        query: &str,
+        limit: usize,
+    ) -> Result<Vec<TranscriptionRecord>, StorageError> {
+        let trimmed = query.trim();
+        if trimmed.is_empty() {
+            return self.list_transcriptions(limit);
+        }
+        let pattern = format!("%{}%", escape_like(trimmed));
+        let mut stmt = self.conn.prepare(
+            "SELECT id, created_at_ms, raw_text, final_text, package_name,
+                    style_category, duration_ms, word_count, backend
+             FROM transcriptions
+             WHERE LOWER(final_text) LIKE LOWER(?1) ESCAPE '!'
+                OR LOWER(raw_text) LIKE LOWER(?1) ESCAPE '!'
+             ORDER BY created_at_ms DESC, id DESC
+             LIMIT ?2",
+        )?;
+        let rows = stmt.query_map(params![pattern, limit as i64], row_to_record)?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    }
+
+    pub fn delete_transcription(&self, id: i64) -> Result<usize, StorageError> {
+        Ok(self
+            .conn
+            .execute("DELETE FROM transcriptions WHERE id = ?1", params![id])?)
+    }
+
+    pub fn clear_transcriptions(&self) -> Result<usize, StorageError> {
+        Ok(self.conn.execute("DELETE FROM transcriptions", [])?)
+    }
+
+    pub fn export_transcriptions_markdown(&self, limit: usize) -> Result<String, StorageError> {
+        let items = self.list_transcriptions(limit)?;
+        if items.is_empty() {
+            return Ok(String::new());
+        }
+        let mut out = String::from("# FxckFlow Dictation History\n\n");
+        for rec in items {
+            let source = if rec.backend == "whisper_cpp" {
+                "On device"
+            } else {
+                "Cloud"
+            };
+            out.push_str(&format!(
+                "- **{}** ({} words): {}\n",
+                source, rec.word_count, rec.final_text
+            ));
+        }
+        Ok(out)
     }
 
     pub fn stats(&self) -> Result<UsageStats, StorageError> {
@@ -275,10 +317,19 @@ impl FlowStore {
              FROM transcriptions",
             [],
             |row| {
+                let total_transcriptions: i64 = row.get(0)?;
+                let total_words: i64 = row.get(1)?;
+                let total_duration_ms: i64 = row.get(2)?;
+                let average_wpm = if total_duration_ms > 0 && total_words > 0 {
+                    ((total_words as f64) * 60_000.0 / (total_duration_ms as f64)).round() as i64
+                } else {
+                    0
+                };
                 Ok(UsageStats {
-                    total_transcriptions: row.get(0)?,
-                    total_words: row.get(1)?,
-                    total_duration_ms: row.get(2)?,
+                    total_transcriptions,
+                    total_words,
+                    total_duration_ms,
+                    average_wpm,
                 })
             },
         )?;
@@ -323,6 +374,35 @@ impl FlowStore {
             backend: item.backend,
         })
     }
+}
+
+fn row_to_record(row: &rusqlite::Row<'_>) -> rusqlite::Result<TranscriptionRecord> {
+    let cat_str: String = row.get(5)?;
+    Ok(TranscriptionRecord {
+        id: row.get(0)?,
+        created_at_ms: row.get(1)?,
+        raw_text: row.get(2)?,
+        final_text: row.get(3)?,
+        package_name: row.get(4)?,
+        style_category: parse_category_key(&cat_str),
+        duration_ms: row.get(6)?,
+        word_count: row.get(7)?,
+        backend: row.get(8)?,
+    })
+}
+
+fn escape_like(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for ch in s.chars() {
+        match ch {
+            '!' | '%' | '_' => {
+                out.push('!');
+                out.push(ch);
+            }
+            _ => out.push(ch),
+        }
+    }
+    out
 }
 
 fn category_key(c: StyleCategory) -> &'static str {
@@ -416,5 +496,47 @@ mod tests {
         assert_eq!(stats.total_transcriptions, 1);
         assert_eq!(stats.total_words, 5);
         assert_eq!(stats.total_duration_ms, 1800);
+        assert_eq!(stats.average_wpm, 167);
+    }
+
+    #[test]
+    fn search_transcriptions_matches_case_insensitively_and_escapes_wildcards() {
+        let store = FlowStore::open_in_memory().unwrap();
+        store
+            .process_and_record("Ship 100% of the sprint", None, None, 2000, "gemini-live", 1000)
+            .unwrap();
+        store
+            .process_and_record("Deploy offline whisper model", None, None, 2000, "whisper_cpp", 2000)
+            .unwrap();
+
+        assert_eq!(store.search_transcriptions("WHISPER", 10).unwrap().len(), 1);
+        assert_eq!(store.search_transcriptions("100%", 10).unwrap().len(), 1);
+        assert_eq!(store.search_transcriptions("   ", 10).unwrap().len(), 2);
+        assert_eq!(store.search_transcriptions("not_present", 10).unwrap().len(), 0);
+    }
+
+    #[test]
+    fn delete_clear_and_markdown_export_manage_history_cleanly() {
+        let store = FlowStore::open_in_memory().unwrap();
+        let a = store
+            .process_and_record("First note", None, None, 1000, "gemini-live", 1000)
+            .unwrap();
+        let b = store
+            .process_and_record("Second note", None, None, 1000, "whisper_cpp", 2000)
+            .unwrap();
+
+        let md = store.export_transcriptions_markdown(10).unwrap();
+        assert!(md.contains("# FxckFlow Dictation History"));
+        assert!(md.contains("**On device** (2 words): Second note"));
+        assert!(md.contains("**Cloud** (2 words): First note"));
+
+        assert_eq!(store.delete_transcription(a.id).unwrap(), 1);
+        let remaining = store.list_transcriptions(10).unwrap();
+        assert_eq!(remaining.len(), 1);
+        assert_eq!(remaining[0].id, b.id);
+
+        assert_eq!(store.clear_transcriptions().unwrap(), 1);
+        assert!(store.list_transcriptions(10).unwrap().is_empty());
+        assert_eq!(store.export_transcriptions_markdown(10).unwrap(), "");
     }
 }

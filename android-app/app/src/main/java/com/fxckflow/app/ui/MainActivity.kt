@@ -88,6 +88,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.fxckflow.app.FxckFlowSettings
+import com.fxckflow.app.HistoryEntry
+import com.fxckflow.app.HistoryHelpers
+import com.fxckflow.app.HistorySourceFilter
 import com.fxckflow.app.SessionCredentialHolder
 import com.fxckflow.app.SettingsStore
 import com.fxckflow.app.local.WhisperOffline
@@ -214,7 +217,7 @@ private fun FxckFlowApp(
                 Text("FxckFlow", color = Ink, fontSize = 23.sp, letterSpacing = (-.7).sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.weight(1f))
                 if (tab > 3) TextButton(onClick = { tab = backTo }) { Text("Back") }
-                else Text("Private beta", color = Pine, style = MaterialTheme.typography.labelMedium,
+                else Text(if (BuildConfig.PRIVATE_BETA_TOOLS) "Dev build" else "v$buildName", color = Pine, style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.background(Foam, RoundedCornerShape(100)).padding(horizontal = 10.dp, vertical = 5.dp))
             }
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
@@ -224,7 +227,7 @@ private fun FxckFlowApp(
                             0 -> HomeDeck(hasMicPermission(), hasOverlayPermission(), hasAccessibilityEnabled(),
                                 onRequestMic, onOpenOverlaySettings, onOpenAccessibilitySettings, onStartBubble, onStopBubble,
                                 active, snoozed, cfg.useLocalMockAsr, (keyEpoch >= 0 && SessionCredentialHolder.keyFor(cfg.withFixedCloudRoutes().wsUrl).isNotBlank()), cfg.enableLocalDictation, { tab = 10 }, { tab = 8 }, { tab = 13 })
-                            1 -> HistoryScreen(history, refreshVotes)
+                            1 -> HistoryScreen(history, refreshVotes) { history = it }
                             2 -> DictionaryAndSnippetsScreen()
                             3 -> SettingsIndex(buildName, (keyEpoch >= 0 && SessionCredentialHolder.keyFor(cfg.withFixedCloudRoutes().wsUrl).isNotBlank()), { tab = it })
                             4 -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -418,52 +421,161 @@ private fun PermissionRow(title: String, granted: Boolean, actionLabel: String, 
     }
 }
 
-@Immutable
-private data class HistoryEntry(val key: String, val text: String, val words: Long, val source: String)
+private fun fetchHistory(limit: Int = 200): List<HistoryEntry> =
+    HistoryHelpers.parseHistoryJson(
+        runCatching { FxckFlowNativeBridge.nativeListHistory(limit) }.getOrDefault("[]"),
+    )
 
-private fun fetchHistory(): List<HistoryEntry> = runCatching {
-    val raw = JSONArray(FxckFlowNativeBridge.nativeListHistory(50))
-    List(raw.length()) { i ->
-        val row = raw.getJSONObject(i)
-        val backend = row.optString("backend")
-        HistoryEntry(row.optString("id").takeIf { it.isNotBlank() } ?: "row-$i",
-            row.optString("final_text"), row.optLong("word_count"),
-            when (backend) {
-                "whisper_cpp" -> "On device"
-                else -> "Dictation"
-            })
-    }
-}.getOrDefault(emptyList())
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HistoryScreen(entries: List<HistoryEntry>?, refresh: RefreshVotes) {
+private fun HistoryScreen(
+    entries: List<HistoryEntry>?,
+    refresh: RefreshVotes,
+    onEntriesChanged: (List<HistoryEntry>) -> Unit,
+) {
     val clipboard = LocalClipboardManager.current
+    val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    var query by rememberSaveable { mutableStateOf("") }
+    var sourceFilter by rememberSaveable { mutableStateOf(HistorySourceFilter.ALL) }
+    var confirmClear by remember { mutableStateOf(false) }
+    var exportedNotice by remember { mutableStateOf(false) }
+
+    val filtered = remember(entries, query, sourceFilter) {
+        entries?.let { HistoryHelpers.filterEntries(it, query, sourceFilter) }
+    }
+
     LaunchedEffect(listState, refresh) {
         snapshotFlow { listState.isScrollInProgress }.collect { refresh.scroll(it) }
     }
     DisposableEffect(refresh) { onDispose { refresh.scroll(false) } }
-    LazyColumn(Modifier.fillMaxSize(), state = listState, verticalArrangement = Arrangement.spacedBy(10.dp),
-        contentPadding = PaddingValues(top = 3.dp, bottom = 18.dp)) {
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(top = 3.dp, bottom = 18.dp),
+    ) {
         item(key = "history-header") {
-            ScreenIntro("YOUR WORDS", "History", "Find and reuse your recent dictations.")
+            ScreenIntro("YOUR WORDS", "History", "Search, filter, copy, or export your recent dictations.")
         }
-        if (entries == null) item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
-        else if (entries.isEmpty()) item {
-            GlassPanel { Text("No dictations yet", color = Mist, fontWeight = FontWeight.SemiBold); Text("Finished dictations will appear here.", color = Muted) }
+        if (entries != null && entries.isNotEmpty()) {
+            item(key = "history-controls") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it; confirmClear = false; exportedNotice = false },
+                        placeholder = { Text("Search dictations...") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        trailingIcon = if (query.isNotEmpty()) {
+                            { TextButton(onClick = { query = "" }) { Text("Clear") } }
+                        } else null,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        FilterChip(
+                            selected = sourceFilter == HistorySourceFilter.ALL,
+                            onClick = { sourceFilter = HistorySourceFilter.ALL; exportedNotice = false },
+                            label = { Text("All (${entries.size})") },
+                        )
+                        FilterChip(
+                            selected = sourceFilter == HistorySourceFilter.CLOUD,
+                            onClick = { sourceFilter = HistorySourceFilter.CLOUD; exportedNotice = false },
+                            label = { Text("Cloud") },
+                        )
+                        FilterChip(
+                            selected = sourceFilter == HistorySourceFilter.ON_DEVICE,
+                            onClick = { sourceFilter = HistorySourceFilter.ON_DEVICE; exportedNotice = false },
+                            label = { Text("On device") },
+                        )
+                        FilterChip(
+                            selected = exportedNotice,
+                            onClick = {
+                                val md = HistoryHelpers.formatMarkdownExport(filtered.orEmpty())
+                                if (md.isNotEmpty()) {
+                                    clipboard.setText(AnnotatedString(md))
+                                    exportedNotice = true
+                                }
+                            },
+                            label = { Text(if (exportedNotice) "Copied MD" else "Export MD") },
+                        )
+                        FilterChip(
+                            selected = confirmClear,
+                            onClick = {
+                                if (!confirmClear) {
+                                    confirmClear = true
+                                } else {
+                                    confirmClear = false
+                                    scope.launch {
+                                        withContext(Dispatchers.IO) {
+                                            runCatching { FxckFlowNativeBridge.nativeClearHistory() }
+                                        }
+                                        onEntriesChanged(emptyList())
+                                    }
+                                }
+                            },
+                            label = { Text(if (confirmClear) "Tap to clear" else "Clear all") },
+                        )
+                    }
+                }
+            }
         }
-        else items(entries, key = { "entry-" + it.key }, contentType = { "dictation" }) { entry ->
-            var expanded by rememberSaveable { mutableStateOf(false) }
-            val longEntry = entry.text.length > 128 || entry.text.count { it == '\n' } >= 3
-            Column(Modifier.fillMaxWidth().background(Paper, HistoryShape).padding(start = 15.dp, end = 10.dp, top = 13.dp)) {
-                Text(entry.text, color = Ink, style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(end = 5.dp),
-                    maxLines = if (expanded || !longEntry) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${entry.source}  ·  ${entry.words} words", color = Muted,
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                    if (longEntry) HistoryAction(if (expanded) "Less" else "More") { expanded = !expanded }
-                    HistoryAction("Copy") { clipboard.setText(AnnotatedString(entry.text)) }
+        if (entries == null) {
+            item { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) }
+        } else if (entries.isEmpty()) {
+            item {
+                GlassPanel {
+                    Text("No dictations yet", color = Mist, fontWeight = FontWeight.SemiBold)
+                    Text("Finished dictations will appear here.", color = Muted)
+                }
+            }
+        } else if (filtered.isNullOrEmpty()) {
+            item {
+                GlassPanel {
+                    Text("No matching dictations", color = Mist, fontWeight = FontWeight.SemiBold)
+                    Text("Try a different search term or source filter.", color = Muted)
+                }
+            }
+        } else {
+            items(filtered, key = { "entry-" + it.key }, contentType = { "dictation" }) { entry ->
+                var expanded by rememberSaveable { mutableStateOf(false) }
+                val longEntry = entry.text.length > 128 || entry.text.count { it == '\n' } >= 3
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(Paper, HistoryShape)
+                        .padding(start = 15.dp, end = 10.dp, top = 13.dp),
+                ) {
+                    Text(
+                        entry.text,
+                        color = Ink,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(end = 5.dp),
+                        maxLines = if (expanded || !longEntry) Int.MAX_VALUE else 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${entry.source} · ${entry.words} words",
+                            color = Muted,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (longEntry) HistoryAction(if (expanded) "Less" else "More") { expanded = !expanded }
+                        HistoryAction("Copy") { clipboard.setText(AnnotatedString(entry.text)) }
+                              if (entry.id >= 0L) {
+                            HistoryAction("Delete") {
+                                scope.launch {
+                                    withContext(Dispatchers.IO) {
+                                        runCatching { FxckFlowNativeBridge.nativeDeleteHistoryItem(entry.id) }
+                                    }
+                                    onEntriesChanged(entries.filterNot { it.id == entry.id })
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

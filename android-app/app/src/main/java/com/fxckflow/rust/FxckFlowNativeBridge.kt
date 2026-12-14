@@ -72,6 +72,10 @@ object FxckFlowNativeBridge {
     ): String
 
     external fun nativeListHistory(limit: Int): String
+    external fun nativeSearchHistory(query: String, limit: Int): String
+    external fun nativeDeleteHistoryItem(id: Long): Boolean
+    external fun nativeClearHistory(): Int
+    external fun nativeExportHistoryMarkdown(limit: Int): String
     external fun nativeGetStats(): String
     external fun nativeListDictionaryWords(): String
     external fun nativeUpsertDictionaryWord(
