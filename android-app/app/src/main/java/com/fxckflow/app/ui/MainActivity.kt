@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -769,7 +770,7 @@ private fun HomeDeck(mic: Boolean, overlay: Boolean, ax: Boolean, onMic: () -> U
                     onApiKey,
                 )
                 HorizontalDivider(color = Divider)
-                SettingsLink(Icons.Default.HelpOutline, "How to dictate", "A quick guide to the floating mic.", onHelp)
+                SettingsLink(Icons.AutoMirrored.Filled.HelpOutline, "How to dictate", "A quick guide to the floating mic.", onHelp)
                 HorizontalDivider(color = Divider)
                 SettingsLink(Icons.Default.CloudOff, "Use without internet", "Set up optional English dictation.", onOffline)
             }
@@ -825,10 +826,10 @@ private fun SettingsIndex(buildName: String, hasKey: Boolean, open: (Int) -> Uni
         item {
             GlassPanel {
                 Eyebrow("SUPPORT")
-                SettingsLink(Icons.Default.HelpOutline, "Help & privacy", "Learn what the mic does and where audio goes.") { open(11) }
+                SettingsLink(Icons.AutoMirrored.Filled.HelpOutline, "Help & privacy", "Learn what the mic does and where audio goes.") { open(11) }
             }
         }
-        item { Text(if (buildName.isBlank()) "FxckFlow private beta" else "FxckFlow private beta · v$buildName", color = Muted,
+        item { Text(if (buildName.isBlank()) "FxckFlow" else "FxckFlow \u00B7 v$buildName" + if (dev) " (dev)" else "", color = Muted,
             modifier = Modifier.padding(start = 4.dp), style = MaterialTheme.typography.bodySmall) }
         if (dev) item { TextButton(onClick = { open(4) }) { Text("Developer tools", color = Muted) } }
     }
