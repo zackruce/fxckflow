@@ -6,6 +6,7 @@
 //! JNI targets.
 
 pub mod audio;
+pub mod commands;
 pub mod modes;
 pub mod personalization;
 pub mod policy;

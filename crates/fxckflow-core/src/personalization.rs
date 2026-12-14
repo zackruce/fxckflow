@@ -1,6 +1,7 @@
 //! App categorization, custom dictionary replacement, snippet expansion,
 //! and style post-processing for FxckFlow.
 
+use crate::commands::{apply_voice_commands, capitalize_sentences, strip_filler_words};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -187,6 +188,15 @@ impl TextPersonalizer {
             return text;
         }
 
+        if style != WritingStyle::Raw {
+            text = apply_voice_commands(&text);
+            text = strip_filler_words(&text);
+            text = normalize_whitespace(&text);
+            if text.is_empty() {
+                return text;
+            }
+        }
+
         let mut sorted_snippets: Vec<&SnippetRule> = self.snippets.iter().collect();
         sorted_snippets.sort_by(|a, b| b.trigger.len().cmp(&a.trigger.len()));
         for rule in sorted_snippets {
@@ -215,6 +225,10 @@ impl TextPersonalizer {
             );
         }
 
+        if style != WritingStyle::Raw {
+            text = capitalize_sentences(&text);
+        }
+
         match style {
             WritingStyle::Casual => strip_trailing_period(&text),
             WritingStyle::Raw
@@ -226,7 +240,19 @@ impl TextPersonalizer {
 }
 
 fn normalize_whitespace(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ")
+    let mut lines = Vec::new();
+    for line in s.split('\n') {
+        let collapsed = line.split_whitespace().collect::<Vec<_>>().join(" ");
+        lines.push(collapsed);
+    }
+    // Trim leading/trailing empty lines while preserving internal paragraph breaks.
+    while lines.first().map(|l| l.is_empty()).unwrap_or(false) {
+        lines.remove(0);
+    }
+    while lines.last().map(|l| l.is_empty()).unwrap_or(false) {
+        lines.pop();
+    }
+    lines.join("\n")
 }
 
 fn strip_trailing_period(s: &str) -> String {
@@ -349,5 +375,29 @@ mod tests {
             WritingStyle::Casual,
         );
         assert_eq!(out, "I trust FxckFlow written in Rust");
+    }
+
+    #[test]
+    fn personalizer_applies_voice_commands_and_fillers_except_in_raw_style() {
+        let personalizer = TextPersonalizer::new(
+            vec![DictionaryEntry {
+                trigger: "fuck flow".into(),
+                replacement: "FxckFlow".into(),
+                case_sensitive: false,
+            }],
+            vec![],
+        );
+
+        let natural = personalizer.apply(
+            "um hey team new line bullet point try fuck flow exclamation point",
+            WritingStyle::Natural,
+        );
+        assert_eq!(natural, "Hey team\n- Try FxckFlow!");
+
+        let raw = personalizer.apply(
+            "um hey team new line try fuck flow",
+            WritingStyle::Raw,
+        );
+        assert_eq!(raw, "um hey team new line try FxckFlow");
     }
 }
