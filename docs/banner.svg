@@ -152,7 +152,7 @@
 
       <rect x="944" y="276" width="180" height="26" rx="13" fill="#052e16" stroke="#34d399" stroke-opacity="0.65"/>
       <circle cx="960" cy="289" r="3.5" fill="#4ade80" class="p"/>
-      <text x="1040" y="293" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#86efac">ANDROID 13+ · v1.0.0</text>
+      <text x="1040" y="293" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#86efac">ANDROID 13+ · v1.1.0</text>
     </g>
 
     <rect x="1" y="1" width="1198" height="358" rx="18" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5"/>
